@@ -1,0 +1,19 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+*.apk
+*.jks
+*.keystore
+# Never save personal exports by accident
+*lifestyletracker-*.json
+*lifestyletracker-*.zip
+
+# Large library, downloaded separately (see app/build.gradle.kts)
+app/libs/*.aar
+# AI models for the phone, 3.5 GB
+models/
+# Finished app files
+dist/
