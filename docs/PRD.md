@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Version 1 finished, now in beta (1.16) |
+| Status | Version 1 finished, now in beta (1.17) |
 | Platform | Android 14 and newer |
 | Built | December 2026 |
 

@@ -21,6 +21,7 @@ class LookTest {
                 .forEach { (what, c) -> val r = Colours.contrast(c.first, c.second); assertTrue("$p dark=$dark $what: $r", r >= 4.5) }
             assertTrue("outline", Colours.contrast(outline, card) >= 3)
         }
+        listOf(false, true).forEach { assertEquals("really black", 0, Colours.tones(Palette.BLACK, it).background) }
         for (i in 0..7) for (dark in listOf(false, true)) Colours.goal(i, dark).let { (a, b) -> assertTrue(Colours.contrast(a, b) >= 4.5) }
         assertEquals(21.0, Colours.contrast(0, 0xFFFFFF), 0.01)
     }

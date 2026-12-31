@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -200,8 +201,9 @@ fun SettingsScreen(s: AppSettings, opened: Group?, onOpen: (Group?) -> Unit, go:
                         }
                         Title("Colours")
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Palette.entries.forEach { p -> FilterChip(s.palette == p, { set { it.copy(palette = p) } }, { Text(p.label) }, leadingIcon = { Box(Modifier.size(18.dp).background(swatch(p), CircleShape)) }) }
+                            Palette.entries.forEach { p -> FilterChip(s.palette == p, { set { it.copy(palette = p) } }, { Text(p.label) }, leadingIcon = { Box(Modifier.size(18.dp).background(swatch(p), CircleShape).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)) }) }
                         }
+                        if (s.palette.alwaysDark) Quiet("Black is always dark. On an OLED screen, black pixels are switched off, which saves some battery and is gentle at night.")
                         SwitchRow("Fingerprint or PIN lock", "For everything you've saved. Adding a quick note, drink or check-in stays open.", s.appLockOn) { v -> set { it.copy(appLockOn = v) } }
                         NumberRow("Lock after leaving for", s.lockAfterMin, "min", 0..60) { v -> set { it.copy(lockAfterMin = v) } }
                         FilledTonalButton(onClick = { go(Screen.BATTERY) }) { Text("Battery setup") }
@@ -223,11 +225,11 @@ private fun SideButtonRow() {
     var on by remember { mutableStateOf(SideButton.offered(c)) }
     var chosen by remember { mutableStateOf(SideButton.chosen(c)) }
     LifecycleResumeEffect(Unit) { chosen = SideButton.chosen(c); onPauseOrDispose { } }
-    SwitchRow("Hold the side button to record", "Starts a voice note when you hold the power button. It takes the place of Gemini, Bixby or another assistant on that button.", on) { v -> SideButton.offer(c, v); on = v }
+    SwitchRow("Hold the side button to record", "Switch this on first, or your phone won't list LifestyleTracker as an assistant. It takes the place of Gemini or Bixby on the power button.", on) { v -> SideButton.offer(c, v); on = v }
     if (on) {
         if (chosen) Text("✓ Ready. Hold the power button to try it.")
         else {
-            Text("Now choose this app as your phone's digital assistant: tap below, then Digital assistant app, then LifestyleTracker.")
+            Text("Step 2: tap below, then Digital assistant app, and choose LifestyleTracker voice note. If it isn't there yet, close the phone's settings and open them again.")
             FilledTonalButton(onClick = { open(c, Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) { open(c, Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }) { Text("Open the setting") }
             if (onSamsung) Quiet("On Samsung, also check Settings, Advanced features, Side button: press and hold should open the digital assistant.")
         }

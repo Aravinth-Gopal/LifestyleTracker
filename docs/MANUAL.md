@@ -1,6 +1,6 @@
 # User manual
 
-For version 1.16 beta. All pictures show made-up data.
+For version 1.17 beta. All pictures show made-up data.
 
 ## 1. Install and first start
 
@@ -70,7 +70,7 @@ Tick the box when it's done. A repeating task comes back for its next time. **It
 - After taking a photo, drag the corners to crop and use **Turn left** or **Turn right**.
 - Photos taken in the app don't appear in your gallery.
 
-**Record with the side button:** switch it on under **Settings → Notes, voice and AI**, then choose LifestyleTracker as your phone's digital assistant. Holding the power button then starts a voice note, in place of Gemini or Bixby. Some phones use another setting for this button.
+**Record with the side button:** **first** switch it on under **Settings → Notes, voice and AI**. Only then does your phone list "LifestyleTracker voice note" under Digital assistant app, where you choose it. Holding the power button then starts a voice note, in place of Gemini or Bixby. Some phones use another setting for this button.
 
 ## 7. Naps
 
@@ -89,7 +89,7 @@ Choose a length and silence or music. The alarm rings on silent too. If you allo
 
 ## Colours
 
-**Settings → Look, lock and battery** has six themes, each in light and dark.
+**Settings → Look, lock and battery** has six themes in light and dark, and **Black**, which is made for OLED screens.
 
 ## Sounds
 

@@ -27,7 +27,7 @@ Every app I tried had some features I wanted and most features I didn't. I wante
 - **Phone use:** your screen time, compared with your own usual at the same time of day
 - **Weekly look back:** better, worse and unchanged, worked out in code and never by the AI
 - **Widget:** your choice of buttons on the home screen
-- **Your look:** six colour themes, light and dark, and a colour and picture for each goal
+- **Your look:** seven colour themes, one of them true black for OLED screens, and a colour and picture for each goal
 
 ## Try the beta
 

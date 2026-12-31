@@ -8,6 +8,10 @@ import kotlin.math.roundToInt
 enum class Palette(val label: String, val hue: Float, val strength: Float, val hue2: Float, val strength2: Float) {
     STONE("Stone", 38f, 0.20f, 150f, 0.12f), TEAL("Teal", 176f, 0.50f, 34f, 0.55f), INDIGO("Indigo", 244f, 0.42f, 210f, 0.35f),
     CLAY("Clay", 16f, 0.48f, 45f, 0.40f), FOREST("Forest", 128f, 0.28f, 65f, 0.30f), PLUM("Plum", 325f, 0.30f, 270f, 0.28f),
+    /** Real black, so an OLED screen switches those pixels off. There is no light version. */
+    BLACK("Black", 38f, 0.16f, 200f, 0.10f);
+
+    val alwaysDark get() = this == BLACK
 }
 
 /** Every colour as 0xRRGGBB. */
@@ -34,6 +38,8 @@ object Colours {
         fun n(l: Float) = hsl(h, quiet, l)
         fun a(l: Float) = hsl(h, p.strength, l)
         fun b(l: Float) = hsl(p.hue2, p.strength2, l)
+        // Cards are only just lighter than black, and white is softened, so that nothing glares at night.
+        if (p.alwaysDark) return Tones(0x000000, n(0.065f), 0x000000, n(0.12f), n(0.16f), n(0.88f), n(0.70f), n(0.46f), a(0.78f), a(0.10f), a(0.20f), a(0.90f), b(0.74f), b(0.10f), b(0.17f), b(0.90f))
         return if (dark) Tones(n(0.085f), n(0.13f), n(0.115f), n(0.18f), n(0.22f), n(0.91f), n(0.75f), n(0.50f), a(0.77f), a(0.13f), a(0.27f), a(0.91f), b(0.74f), b(0.13f), b(0.25f), b(0.91f))
         else Tones(n(0.965f), 0xFFFFFF, n(0.935f), n(0.91f), n(0.89f), n(0.11f), n(0.31f), n(0.48f), a(0.27f), 0xFFFFFF, a(0.87f), a(0.14f), b(0.30f), 0xFFFFFF, b(0.87f), b(0.13f))
     }

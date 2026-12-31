@@ -43,11 +43,12 @@ fun goalColours(i: Int): Pair<Color, Color> = Colours.goal(i, isDark).let { (a, 
 
 /** The main colour of a theme, for choosing one. */
 @Composable
-fun swatch(p: Palette): Color = Colours.tones(p, isDark).primary.c()
+fun swatch(p: Palette): Color = if (p.alwaysDark) Color.Black else Colours.tones(p, isDark).primary.c()
 
 @Composable
 fun AppTheme(settings: AppSettings?, content: @Composable () -> Unit) {
-    val dark = when (settings?.theme ?: ThemeChoice.SYSTEM) {
+    val palette = settings?.palette ?: Palette.STONE
+    val dark = palette.alwaysDark || when (settings?.theme ?: ThemeChoice.SYSTEM) {
         ThemeChoice.SYSTEM -> isSystemInDarkTheme()
         ThemeChoice.LIGHT -> false
         ThemeChoice.DARK -> true
@@ -57,7 +58,6 @@ fun AppTheme(settings: AppSettings?, content: @Composable () -> Unit) {
         val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         window?.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars, bars)
     }
-    val palette = settings?.palette ?: Palette.STONE
     MaterialTheme(colorScheme = remember(palette, dark) { scheme(Colours.tones(palette, dark), dark) }) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content)
     }
