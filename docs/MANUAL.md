@@ -4,7 +4,7 @@ For version 1.15 beta. All pictures show made-up data.
 
 ## 1. Install and first start
 
-1. Open the `.apk` file on your phone and allow the installation.
+1. Open the `.apk` file on your phone and allow the installation. **On a Samsung phone,** Auto Blocker may stop the installation. Turn it off under Settings → Security and privacy → Auto Blocker, install the app, then turn it on again.
 2. Choose what you'd like to use. You can change it later.
 3. On Home, follow **battery setup**. Without it, many phones delay check-ins and alarms.
 4. Try the test at the bottom of that page: lock your phone and see if the notification comes after a minute.

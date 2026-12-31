@@ -33,7 +33,7 @@ Every app I tried had some features I wanted and most features I didn't. I wante
 You need Android 14 or newer.
 
 1. Download the newest `.apk` from [Releases](https://github.com/Aravinth-Gopal/lifestyletracker/releases).
-2. Open it on your phone. Android warns about apps from outside the Play Store and asks you to allow this once.
+2. Open it on your phone. Android warns about apps from outside the Play Store and asks you to allow this once. **On a Samsung phone,** Auto Blocker may stop the installation. Turn it off under Settings → Security and privacy → Auto Blocker, install the app, then turn it on again.
 3. Read the short [user manual](docs/MANUAL.md).
 
 It has been used daily on one phone, a Samsung Galaxy S23 FE. Other phones are untested, and that's where your help counts most.
