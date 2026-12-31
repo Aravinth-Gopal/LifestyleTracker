@@ -69,7 +69,7 @@ class Repo(private val context: Context, val db: AppDatabase) {
         Backup(
             exportedAt = System.currentTimeMillis(), settings = settings(),
             checkIns = dao.allCheckIns(), tasks = dao.allTasks(), naps = dao.allNaps(), intakes = dao.allIntakes(),
-            favourites = dao.allFavourites(), notes = dao.allNotes(), prompts = dao.allPrompts(), appDays = dao.allAppDays(), healthDays = dao.allHealthDays(), watchNaps = dao.allWatchNaps(), voiceNotes = dao.allVoiceNotes(), transcripts = dao.allTranscripts(), suggestions = dao.allSuggestions(), feelings = dao.allFeelings(), phoneDays = dao.allPhoneDays(), insights = dao.allInsights(),
+            favourites = dao.allFavourites(), notes = dao.allNotes(), prompts = dao.allPrompts(), appDays = dao.allAppDays(), healthDays = dao.allHealthDays(), watchNaps = dao.allWatchNaps(), voiceNotes = dao.allVoiceNotes(), transcripts = dao.allTranscripts(), suggestions = dao.allSuggestions(), goals = dao.allGoals(), goalEntries = dao.allGoalEntries(), feelings = dao.allFeelings(), phoneDays = dao.allPhoneDays(), insights = dao.allInsights(),
         )
     }
 
@@ -91,6 +91,8 @@ class Repo(private val context: Context, val db: AppDatabase) {
             dao.addTranscripts(b.transcripts)
             dao.addSuggestions(b.suggestions)
             dao.addFeelings(b.feelings)
+            dao.addGoals(b.goals)
+            dao.addGoalEntries(b.goalEntries)
             dao.addPhoneDays(b.phoneDays)
             dao.addInsights(b.insights)
         }

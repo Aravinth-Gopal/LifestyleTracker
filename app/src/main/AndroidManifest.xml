@@ -101,6 +101,18 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:taskAffinity="" />
+        <!-- Off until the user wants it. Then this app can be chosen as the phone's digital assistant, and holding the side button records a note. -->
+        <activity-alias
+            android:name=".voice.AssistButton"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/assist_name"
+            android:targetActivity=".voice.VoiceActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name=".nap.AlarmActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"

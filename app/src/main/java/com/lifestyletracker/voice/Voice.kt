@@ -61,3 +61,12 @@ object Voice {
         c.app.repo.dao.delete(note)
     }
 }
+
+/** Holding the phone's side button. Android only gives it to the app chosen as digital assistant. */
+object SideButton {
+    private fun part(c: Context) = android.content.ComponentName(c.packageName, "com.lifestyletracker.voice.AssistButton")
+    fun offered(c: Context) = c.packageManager.getComponentEnabledSetting(part(c)) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    fun offer(c: Context, on: Boolean) = c.packageManager.setComponentEnabledSetting(part(c),
+        if (on) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP)
+    fun chosen(c: Context) = c.getSystemService(android.app.role.RoleManager::class.java).isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)
+}

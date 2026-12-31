@@ -70,6 +70,39 @@ data class TaskItem(
     fun ringsAt(): Long? = if (status == TaskStatus.DONE) null else listOfNotNull(remindAt?.takeIf { (remindedAt ?: Long.MIN_VALUE) < it }, snoozedUntil).minOrNull()
 }
 
+/** What a goal is measured by. All but the first two are counted by the app itself. */
+enum class GoalKind { YES_NO, NUMBER, STEPS, SLEEP, SCREEN, WATER }
+
+@Serializable
+@Entity(tableName = "goal")
+data class Goal(
+    @PrimaryKey val id: String = newId(),
+    val title: String,
+    /** Why it matters, in the user's own words. */
+    val why: String = "",
+    val kind: GoalKind = GoalKind.YES_NO,
+    /** Minutes for sleep and screen time. */
+    val target: Int = 1,
+    val unit: String = "",
+    /** On how many days a week, when no weekdays are chosen. */
+    val perWeek: Int = 7,
+    /** Chosen weekdays as bits, Monday first. 0 means any day. */
+    val days: Int = 0,
+    /** Asked once a week instead of by day. */
+    val weekly: Boolean = false,
+    /** Minute of the day for the question, or null for none. */
+    val askAt: Int? = null,
+    /** For weekly goals: 1 is Monday, 7 is Sunday. */
+    val askDay: Int = 6,
+    val createdAt: Long,
+    val endedAt: Long? = null,
+)
+
+/** The user's answer for one day. */
+@Serializable
+@Entity(tableName = "goal_entry", primaryKeys = ["goalId", "day"])
+data class GoalEntry(val goalId: String, val day: String, val value: Int, val at: Long)
+
 /** One tap on "How are you?". */
 @Serializable
 @Entity(tableName = "feeling", indices = [Index("at")])

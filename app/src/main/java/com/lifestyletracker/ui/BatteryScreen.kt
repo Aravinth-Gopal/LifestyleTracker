@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 fun BatteryScreen(done: () -> Unit) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
-    val name = c.getString(R.string.app_name)
+    val name = androidx.compose.ui.res.stringResource(R.string.app_name)
     fun unrestricted() = c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)
     var free by remember { mutableStateOf(unrestricted()) }
     var fullScreen by remember { mutableStateOf(Notifications.manager(c).canUseFullScreenIntent()) }

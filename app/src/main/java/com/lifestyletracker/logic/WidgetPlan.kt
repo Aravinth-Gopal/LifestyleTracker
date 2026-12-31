@@ -6,7 +6,7 @@ import kotlin.math.ln
 /** The buttons a home screen widget can have. The names are saved, so never rename them. */
 enum class WidgetButton(val label: String) {
     NOTE("Note"), VOICE("Voice"), PHOTO("Photo"), TASK("Task"), CHECK_IN("Check in"), FEELING("Feeling"), NAP("Nap"),
-    TEA("Tea"), COFFEE("Coffee"), WATER("Water"), FOOD("Food"), HOME("Open app"),
+    TEA("Tea"), COFFEE("Coffee"), WATER("Water"), FOOD("Food"), HOME("Open app"), GOALS("Goals"),
 }
 
 /** How the buttons of one widget are placed. The icons always have the same size; only the space between them changes. */

@@ -66,6 +66,7 @@ object DataActions {
         repo.dao.allTasks().filter { it.status == TaskStatus.STARTED }.forEach { Scheduler.cancelTask(c, it.id) }
         Scheduler.cancelDelayedCheckIn(c)
         repo.dao.allTasks().forEach { Scheduler.cancelReminder(c, it.id) }
+        repo.dao.allGoals().forEach { Scheduler.cancelGoal(c, it.id) }
         Notifications.manager(c).cancelAll()
         c.contentResolver.persistedUriPermissions.forEach {
             runCatching { c.contentResolver.releasePersistableUriPermission(it.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }

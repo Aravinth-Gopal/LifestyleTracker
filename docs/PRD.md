@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Version 1 finished, now in beta (1.14) |
+| Status | Version 1 finished, now in beta (1.15) |
 | Platform | Android 14 and newer |
 | Built | December 2026 |
 
@@ -47,6 +47,7 @@ It suits people who:
 |---|---|
 | Check-ins | Short questions at chosen times about activity, energy and mood, with one follow-up |
 | Feelings | One tap for how you are, then a suitable suggestion |
+| Goals | Daily, on certain days or weekly, answered in one tap or counted by the app. No streaks and no guilt |
 | Tasks | One list: at a time, by energy or any time. Only what needs it has a Start button |
 | Notes | Typed, spoken or photographed, searchable, with tags |
 | Naps | An alarm that rings on silent with the screen off |
@@ -80,6 +81,7 @@ It suits people who:
 | Photo reading stays an experiment | On real handwriting it got 70% and 93% of the words right, and skipped notes at the side without saying so | Photos can be added to notes, but their text isn't searchable yet |
 | Reminders became tasks | Two lists for "don't forget this" was one too many | Existing reminders had to be moved safely |
 | The day doesn't start at midnight | A late evening belongs to the day before | Numbers can differ from other apps |
+| Goals count days in a week, not streaks | One missed day shouldn't end a resolution | Less of the pull that streaks have |
 | No "high heart rate" warning yet | Watch data can arrive late. First measure how late, then decide | The feature waits |
 | Alarms and events go to the phone's own apps | They are more reliable there | One extra tap |
 
@@ -93,7 +95,7 @@ It suits people who:
 | Steps compared with Samsung Health | Exact match on the day checked |
 | Battery | About 0.1% of the power used, over 4.5 and 9 hours |
 | No internet permission | Checked on every build |
-| Automatic tests | 135 rule tests and 76 device tests |
+| Automatic tests | 141 rule tests and 81 device tests |
 
 So far, all of this comes from **one user and one phone**. The beta is there to find out what holds up elsewhere.
 

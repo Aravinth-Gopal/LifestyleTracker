@@ -1,6 +1,6 @@
 # User manual
 
-For version 1.14 beta. All pictures show made-up data.
+For version 1.15 beta. All pictures show made-up data.
 
 ## 1. Install and first start
 
@@ -31,6 +31,18 @@ The small sliders icon on a page or card opens the settings for exactly that par
 - **Quick buttons** log a tea, coffee or water with one tap. You can correct it later on the Today page.
 - **Need quiet time?** pauses the questions for an hour or until tomorrow. Your own reminders still come.
 
+### Goals
+
+<img src="images/goals.png" width="220" alt="Goals page">
+
+Tap **Set a goal** on Home, then pick an idea or tap **Add**.
+
+- **How it counts:** yes or no, a number such as 10 pages, or something the app counts itself: steps, sleep, screen time or water.
+- **How often:** some days a week, certain days, or once a week.
+- **Ask me:** a notification at your time. For yes or no, you can answer right there.
+
+Tap a goal to correct a day or change it. **End goal** stops the questions and keeps the history.
+
 ## 4. Check-ins
 
 At 11 AM, 3 PM, 7 PM and 11 PM, you're asked what you're doing, your energy, your mood, and whether it was planned. It takes about 20 seconds. Change the times under **Settings → Home, check-ins and feelings**.
@@ -56,6 +68,8 @@ Tick the box when it's done. A repeating task comes back for its next time. **It
 - After taking a photo, drag the corners to crop and use **Turn left** or **Turn right**.
 - Photos taken in the app don't appear in your gallery.
 
+**Record with the side button:** switch it on under **Settings → Notes, voice and AI**, then choose LifestyleTracker as your phone's digital assistant. Holding the power button then starts a voice note, in place of Gemini or Bixby. Some phones use another setting for this button.
+
 ## 7. Naps
 
 Choose a length and silence or music. The alarm rings on silent too. If you allow it, Do Not Disturb is on while you nap and goes off again when the alarm rings.
@@ -70,6 +84,10 @@ Choose a length and silence or music. The alarm rings on silent too. If you allo
 <img src="images/widget.png" width="220" alt="Choosing the widget's icons">
 
 **Settings → Home screen widget** adds it and lets you choose the icons and their order. To resize it, hold it on your home screen and drag its edges.
+
+## Sounds
+
+**Settings → Sounds** lets you choose the tone for check-ins, reminders, goals and the nap alarm.
 
 ## 10. AI (optional)
 

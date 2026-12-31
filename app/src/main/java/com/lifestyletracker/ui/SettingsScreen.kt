@@ -11,6 +11,7 @@ import com.lifestyletracker.nap.openQuietAccess
 import com.lifestyletracker.widget.WidgetSetupActivity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,12 +48,14 @@ import com.lifestyletracker.data.CheckInSlot
 import com.lifestyletracker.data.ThemeChoice
 import com.lifestyletracker.logic.DayClock
 import com.lifestyletracker.prompts.Scheduler
+import com.lifestyletracker.voice.SideButton
 import com.lifestyletracker.widget.QuickWidget
 import kotlinx.coroutines.launch
 
 /** Every setting belongs to one of these. The gear on a page opens its own group. */
 enum class Group(val title: String, val about: String) {
     FEELINGS("Home, check-ins and feelings", "Questions, check-in times, quotes"),
+    GOALS("Goals", "Questions about your goals"),
     TASKS("Tasks and reminders", "Reminders, alarms, calendar"),
     NOTES("Notes, voice and AI", "Photos, recordings, AI models"),
     HEALTH("Health", "Steps, sleep, heart rate"),
@@ -62,6 +65,7 @@ enum class Group(val title: String, val about: String) {
     WEEK("Your week", "Sunday look back"),
     QUIET("Quiet hours and interruptions", "When and how often I may ask"),
     WIDGET("Home screen widget", "Choose its icons and their order"),
+    SOUNDS("Sounds", "Notification tones, nap alarm"),
     LOOK("Look, lock and battery", "Theme, fingerprint, battery setup"),
     DATA("Your data", "Backup, import, delete"),
     ABOUT("About and feedback", "Version, report a problem"),
@@ -114,6 +118,11 @@ fun SettingsScreen(s: AppSettings, opened: Group?, onOpen: (Group?) -> Unit, go:
                         SwitchRow("Quotes", "At the top of Home and Today", s.quotesOn) { v -> set { it.copy(quotesOn = v) } }
                         if (s.quotesOn) OwnQuotes(s) { l -> set { it.copy(ownQuotes = l) } }
                     }
+                    Group.GOALS -> {
+                        SwitchRow("Goals", "Shown on Home, with a question at the time you chose", s.goalsOn) { v -> scope.launch { val new = c.app.repo.updateSettings { it.copy(goalsOn = v) }; c.app.repo.dao.allGoals().forEach { g -> Scheduler.goal(c, g, new) } } }
+                        FilledTonalButton(onClick = { go(Screen.GOALS) }) { Text("Open your goals") }
+                    }
+                    Group.SOUNDS -> SoundSettings()
                     Group.TASKS -> {
                         SwitchRow("Tasks", null, s.tasksOn) { v -> set { it.copy(tasksOn = v) } }
                         SwitchRow("Reminders", "For tasks with a time, also in quiet hours", s.remindersOn) { v -> set { it.copy(remindersOn = v) } }
@@ -130,6 +139,7 @@ fun SettingsScreen(s: AppSettings, opened: Group?, onOpen: (Group?) -> Unit, go:
                         SwitchRow("Photos in notes", "Take or pick a photo, then crop and turn it", s.photosOn) { v -> set { it.copy(photosOn = v) } }
                         SwitchRow("Find things in my notes", "Suggests tasks, activities, alarms and events. Nothing is added without your tap.", s.suggestOn) { v -> set { it.copy(suggestOn = v) } }
                         VoiceSettings(s)
+                        if (s.voiceOn) SideButtonRow()
                         FilledTonalButton(onClick = { go(Screen.VOICE) }) { Text("AI models, recordings and photo test") }
                     }
                     Group.HEALTH -> HealthSettings(s) { go(Screen.HEALTH) }
@@ -194,6 +204,24 @@ fun SettingsScreen(s: AppSettings, opened: Group?, onOpen: (Group?) -> Unit, go:
         }
         item { Quiet("This app has no internet permission. What you write stays on this phone, unless you export it.") }
     }
+}
+
+/** Android decides what the side button does, so the user has to choose this app there once. */
+@Composable
+private fun SideButtonRow() {
+    val c = LocalContext.current
+    var on by remember { mutableStateOf(SideButton.offered(c)) }
+    var chosen by remember { mutableStateOf(SideButton.chosen(c)) }
+    LifecycleResumeEffect(Unit) { chosen = SideButton.chosen(c); onPauseOrDispose { } }
+    SwitchRow("Hold the side button to record", "Starts a voice note when you hold the power button. It takes the place of Gemini, Bixby or another assistant on that button.", on) { v -> SideButton.offer(c, v); on = v }
+    if (on) {
+        if (chosen) Text("✓ Ready. Hold the power button to try it.")
+        else {
+            Text("Now choose this app as your phone's digital assistant: tap below, then Digital assistant app, then LifestyleTracker.")
+            FilledTonalButton(onClick = { open(c, Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)) { open(c, Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }) { Text("Open the setting") }
+            if (onSamsung) Quiet("On Samsung, also check Settings, Advanced features, Side button: press and hold should open the digital assistant.")
+        }
+    } else if (chosen) Quiet("Choose your old assistant again in the phone's settings, under Default apps.")
 }
 
 @Composable

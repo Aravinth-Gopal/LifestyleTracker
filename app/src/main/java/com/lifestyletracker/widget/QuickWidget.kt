@@ -23,7 +23,7 @@ import com.lifestyletracker.voice.VoiceActivity
 fun WidgetButton.icon() = when (this) {
     WidgetButton.NOTE -> R.drawable.ic_note; WidgetButton.VOICE -> R.drawable.ic_mic; WidgetButton.PHOTO -> R.drawable.ic_camera; WidgetButton.TASK -> R.drawable.ic_task
     WidgetButton.CHECK_IN -> R.drawable.ic_check; WidgetButton.FEELING -> R.drawable.ic_mood; WidgetButton.NAP -> R.drawable.ic_moon; WidgetButton.TEA -> R.drawable.ic_tea
-    WidgetButton.COFFEE -> R.drawable.ic_coffee; WidgetButton.WATER -> R.drawable.ic_water; WidgetButton.FOOD -> R.drawable.ic_food; WidgetButton.HOME -> R.drawable.ic_home
+    WidgetButton.COFFEE -> R.drawable.ic_coffee; WidgetButton.WATER -> R.drawable.ic_water; WidgetButton.FOOD -> R.drawable.ic_food; WidgetButton.HOME -> R.drawable.ic_home; WidgetButton.GOALS -> R.drawable.ic_goal
 }
 
 /** Home screen buttons. Every widget has its own choice, and its size decides the rows. Pages with saved things still open behind the app lock. */
@@ -73,7 +73,7 @@ class QuickWidget : AppWidgetProvider() {
                 WidgetButton.CHECK_IN -> Notifications.screen(c, Intent(c, CheckInActivity::class.java), "widget-check-in")
                 WidgetButton.TEA -> log(IntakeType.TEA); WidgetButton.COFFEE -> log(IntakeType.COFFEE); WidgetButton.WATER -> log(IntakeType.WATER)
                 WidgetButton.PHOTO -> page(Screen.NOTES, "photo"); WidgetButton.TASK -> page(Screen.TASKS, "task")
-                WidgetButton.FEELING, WidgetButton.HOME -> page(Screen.HOME); WidgetButton.NAP -> page(Screen.NAP); WidgetButton.FOOD -> page(Screen.FOOD)
+                WidgetButton.FEELING, WidgetButton.HOME -> page(Screen.HOME); WidgetButton.NAP -> page(Screen.NAP); WidgetButton.GOALS -> page(Screen.GOALS); WidgetButton.FOOD -> page(Screen.FOOD)
             }
         }
     }

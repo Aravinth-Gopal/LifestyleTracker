@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="assist_name">LifestyleTracker voice note</string>
     <string name="widget_name">Quick buttons</string>
     <string name="widget_description">Your own choice of buttons: notes, drinks, feelings, tasks and more.</string>
 </resources>

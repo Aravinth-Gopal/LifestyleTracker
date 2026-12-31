@@ -8,13 +8,16 @@ import android.net.Uri
 import com.lifestyletracker.ai.NoteWork
 import com.lifestyletracker.app
 import com.lifestyletracker.data.AppSettings
+import com.lifestyletracker.data.Goal
 import com.lifestyletracker.data.TaskItem
 import com.lifestyletracker.data.TaskStatus
 import com.lifestyletracker.insight.Insights
 import com.lifestyletracker.logic.DayClock
+import com.lifestyletracker.logic.Goals
 import com.lifestyletracker.logic.HeartDelay
 import com.lifestyletracker.phone.PhoneService
 import com.lifestyletracker.ui.MainActivity
+import java.time.Instant
 import java.time.ZoneId
 
 /** Sets the phone's alarms. Android forgets them after a restart, so [rescheduleAll] runs again then. */
@@ -49,6 +52,7 @@ object Scheduler {
         repo.dao.allTasks().filter { it.status == TaskStatus.STARTED && (it.expectedEndAt ?: 0) > System.currentTimeMillis() }
             .forEach { taskEnd(c, it) }
         Reminders.reschedule(c)
+        repo.dao.allGoals().forEach { goal(c, it, s) }
         repo.dao.activeNap()?.takeIf { it.alarmAt > System.currentTimeMillis() }?.let { nap(c, it.id, it.alarmAt) }
     }
 
@@ -121,6 +125,17 @@ object Scheduler {
     fun reminder(c: Context, t: TaskItem) {
         val at = t.ringsAt()
         if (at == null) cancelReminder(c, t.id) else setExact(c, at, reminderPending(c, t.id))
+    }
+
+    private fun goalPending(c: Context, id: String) = pending(c, AlarmReceiver.GOAL, id) { putExtra(AlarmReceiver.ID, id) }
+    fun cancelGoal(c: Context, id: String) = alarms(c).cancel(goalPending(c, id))
+    /** The next time to ask about a goal. Whether it is still open is decided at that moment. */
+    fun goal(c: Context, g: Goal, s: AppSettings) {
+        if (!s.goalsOn || g.endedAt != null || g.askAt == null || Goals.auto(g.kind)) return cancelGoal(c, g.id)
+        val zone = ZoneId.systemDefault()
+        var at = DayClock.next(g.askAt, System.currentTimeMillis(), zone)
+        if (g.weekly) while (Instant.ofEpochMilli(at).atZone(zone).dayOfWeek.value != g.askDay.coerceIn(1, 7)) at = DayClock.next(g.askAt, at, zone)
+        setExact(c, at, goalPending(c, g.id))
     }
 
     private fun napPending(c: Context, id: String) =

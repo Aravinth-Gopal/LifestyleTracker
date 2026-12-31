@@ -13,6 +13,8 @@ import android.media.RingtoneManager
 import android.net.Uri
 import com.lifestyletracker.R
 import com.lifestyletracker.data.AppSettings
+import com.lifestyletracker.data.Goal
+import com.lifestyletracker.data.GoalKind
 import com.lifestyletracker.data.TaskItem
 import com.lifestyletracker.nap.AlarmActivity
 import com.lifestyletracker.phone.PhoneService
@@ -35,6 +37,7 @@ object Notifications {
     private const val VOICE = "voice_recording"
     private const val WORK = "note_work"
     private const val REMINDERS = "reminders"
+    private const val GOALS = "goals"
     private const val FOUND = "found_in_notes"
     private const val WEEK = "week"
     const val ID_CHECK_IN = 10
@@ -50,6 +53,9 @@ object Notifications {
     const val ID_FOUND = 52
     const val ID_WEEK = 53
     const val ID_REMINDER = 60
+    const val ID_GOAL = 61
+    /** The ones whose sound the user may want to choose, with a plain name. */
+    val SOUNDS = listOf(CHECK_IN to "Check-ins", REMINDERS to "Reminders", GOALS to "Goals", APPS to "App questions", TASKS to "Task follow-ups")
 
     fun manager(c: Context): NotificationManager = c.getSystemService(NotificationManager::class.java)
 
@@ -71,6 +77,7 @@ object Notifications {
             channel(VOICE, "Recording a voice note", NotificationManager.IMPORTANCE_LOW),
             channel(WORK, "Working on your notes", NotificationManager.IMPORTANCE_MIN),
             channel(REMINDERS, "Your reminders", NotificationManager.IMPORTANCE_HIGH),
+            channel(GOALS, "Your goals", NotificationManager.IMPORTANCE_HIGH),
             channel(FOUND, "Suggestions from your notes", NotificationManager.IMPORTANCE_LOW),
             channel(WEEK, "Your week", NotificationManager.IMPORTANCE_DEFAULT),
             channel(PHONE, "App watching and floating button", NotificationManager.IMPORTANCE_MIN),
@@ -150,6 +157,15 @@ object Notifications {
             .setPublicVersion(publicVersion(c, REMINDERS, "A reminder you set"))
             .setContentIntent(screen(c, Intent(c, MainActivity::class.java).putExtra(MainActivity.TASKS, true), "reminders"))
             .addAction(action(c, "Done", ActionReceiver.REMINDER_DONE, r.id)).addAction(action(c, "In $snoozeMin min", ActionReceiver.REMINDER_LATER, r.id)).build())
+    }
+
+    fun goal(c: Context, g: Goal) {
+        val open = screen(c, Intent(c, MainActivity::class.java).putExtra(MainActivity.PAGE, com.lifestyletracker.ui.Screen.GOALS.name), "goals")
+        val n = Notification.Builder(c, GOALS).setSmallIcon(R.drawable.ic_goal).setContentTitle(g.title)
+            .setContentText(if (g.kind == GoalKind.YES_NO) (if (g.weekly) "Did you do it this week?" else "Did you do it today?") else "How many ${g.unit.ifEmpty { "today" }}? Tap to add it.")
+            .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicVersion(c, GOALS, "A question about one of your goals")).setContentIntent(open)
+        if (g.kind == GoalKind.YES_NO) n.addAction(action(c, "Yes", ActionReceiver.GOAL_YES, g.id)).addAction(action(c, "Not this time", ActionReceiver.GOAL_NO, g.id))
+        manager(c).notify(g.id, ID_GOAL, n.build())
     }
 
     fun week(c: Context, text: String) = manager(c).notify(ID_WEEK, Notification.Builder(c, WEEK).setSmallIcon(R.drawable.ic_today)

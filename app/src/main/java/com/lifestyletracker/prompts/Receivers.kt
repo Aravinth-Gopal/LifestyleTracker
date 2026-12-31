@@ -55,6 +55,7 @@ class AlarmReceiver : BroadcastReceiver() {
             }
             HEART_LOOK -> work(c) { Scheduler.heartLook(c, c.app.repo.settings()); HealthReader.look(c) }
             INSIGHT -> work(c) { Scheduler.insight(c, c.app.repo.settings()); NoteWork.week(c) }
+            GOAL -> work(c) { GoalBook.ask(c, i.getStringExtra(ID).orEmpty()) }
             REMINDER -> work(c) { Reminders.fire(c, i.getStringExtra(ID).orEmpty()) }
             TASK -> work(c) { PromptEngine.taskEnd(c, i.getStringExtra(ID).orEmpty(), at) }
         }
@@ -65,6 +66,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val TASK = "task"
         const val REMINDER = "reminder"
         const val INSIGHT = "insight"
+        const val GOAL = "goal"
         const val HEART_LOOK = "heart-look"
         const val NAP = "nap"
         const val TEST = "test"
@@ -105,6 +107,8 @@ class ActionReceiver : BroadcastReceiver() {
                     toast(c, if (i.action == PAUSE_HOUR) "Quiet for an hour." else "Quiet until tomorrow.")
                 }
                 TASK_DONE -> { TaskActions.done(c, ref); toast(c, "Done. Nicely finished.") }
+                GOAL_YES -> { GoalBook.answer(c, ref, 1); toast(c, "Well done.") }
+                GOAL_NO -> { GoalBook.answer(c, ref, 0); toast(c, "That's fine. There's always a next time.") }
                 TASK_MORE -> { TaskActions.moreTime(c, ref); toast(c, "Fine. I'll ask again later.") }
                 END_NAP -> NapController.end(c)
                 REMINDER_DONE -> { TaskActions.done(c, ref); toast(c, "Done.") }
@@ -135,6 +139,8 @@ class ActionReceiver : BroadcastReceiver() {
         const val PAUSE_TOMORROW = "pause-tomorrow"
         const val TASK_DONE = "task-done"
         const val TASK_MORE = "task-more"
+        const val GOAL_YES = "goal-yes"
+        const val GOAL_NO = "goal-no"
         const val END_NAP = "end-nap"
         const val REMINDER_DONE = "reminder-done"
         const val REMINDER_LATER = "reminder-later"

@@ -96,7 +96,7 @@ class NapService : Service() {
         val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         requestFocus(attributes, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-        val phoneSound = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+        val phoneSound = NapController.sound(this) ?: RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
         val builtIn = Uri.parse("android.resource://$packageName/${R.raw.alarm}")
         if (phoneSound == null || !playAlarm(phoneSound, attributes)) playAlarm(builtIn, attributes)
         vibrate()

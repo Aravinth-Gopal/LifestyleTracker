@@ -57,6 +57,7 @@ enum class Screen(val label: String, val icon: Int) {
     BATTERY("Battery setup", R.drawable.ic_settings),
     VOICE("Voice and AI", R.drawable.ic_mic),
     INSIGHT("Your week", R.drawable.ic_today),
+    GOALS("Goals", R.drawable.ic_goal),
 }
 
 class MainActivity : ComponentActivity() {
@@ -154,6 +155,7 @@ class MainActivity : ComponentActivity() {
                         Screen.CHECK_INS -> CheckInsScreen()
                         Screen.PHONE -> PhoneScreen(s) { gear(Group.PHONE) }
                         Screen.HEALTH -> HealthScreen(s) { gear(Group.HEALTH) }
+                        Screen.GOALS -> GoalsScreen(s) { gear(Group.GOALS) }
                         Screen.VOICE -> VoiceScreen(s) { gear(Group.NOTES) }
                         Screen.INSIGHT -> InsightScreen(s, { gear(Group.WEEK) }) { screen = it }
                         Screen.BATTERY -> BatteryScreen { screen = Screen.HOME }

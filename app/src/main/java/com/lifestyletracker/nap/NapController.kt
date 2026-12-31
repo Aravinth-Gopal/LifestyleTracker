@@ -53,6 +53,9 @@ object NapController {
     }
 
     private fun memory(c: Context) = c.getSharedPreferences("nap", Context.MODE_PRIVATE)
+    /** The alarm sound the user chose, or null for the phone's own. Kept outside the database, because the alarm mustn't wait for it. */
+    fun sound(c: Context): android.net.Uri? = memory(c).getString("sound", null)?.let(android.net.Uri::parse)
+    fun setSound(c: Context, uri: android.net.Uri?) { memory(c).edit().putString("sound", uri?.toString()).commit() }
     fun canBeQuiet(c: Context) = Notifications.manager(c).isNotificationPolicyAccessGranted
 
     /** Do Not Disturb that lets only alarms through. If it is on already, it belongs to the user and stays untouched. */

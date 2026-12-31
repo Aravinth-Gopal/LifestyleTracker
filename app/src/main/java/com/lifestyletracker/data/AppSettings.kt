@@ -38,6 +38,8 @@ data class AppSettings(
     /** The user's own lines, one each. They take turns with the built-in ones. */
     val ownQuotes: List<String> = emptyList(),
     val feelingsOn: Boolean = true,
+    val goalsOn: Boolean = true,
+    val goalIdeasHidden: Boolean = false,
     val tipsOn: Boolean = true,
     val waterOn: Boolean = true,
     val waterHours: Int = 3,

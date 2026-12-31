@@ -37,7 +37,7 @@ fun Welcome(s: AppSettings) {
     fun set(change: (AppSettings) -> AppSettings) = scope.launch { c.app.repo.updateSettings(change) }
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), Arrangement.spacedBy(14.dp)) {
         Question("Hello. I'm your private assistant.")
-        Text("I ask a few short questions a day, keep your tasks, notes and naps, and show you where the day goes.")
+        Text("I ask a few short questions a day, keep your goals, tasks, notes and naps, and show you where the day goes.")
         Panel {
             Title("Your data stays with you")
             Text("I have no internet access at all, so nothing you write can leave this phone unless you export it. That also means nobody can restore it for you. Make a backup now and then, under Settings, Your data.")
@@ -46,6 +46,7 @@ fun Welcome(s: AppSettings) {
             Title("What would you like?")
             Quiet("You can change all of this later in Settings.")
             SwitchRow("Check-ins", "Four short questions a day, never at night", s.checkInsOn) { v -> set { it.copy(checkInsOn = v) } }
+            SwitchRow("Goals", "New Year's resolutions welcome", s.goalsOn) { v -> set { it.copy(goalsOn = v) } }
             SwitchRow("Tasks and reminders", null, s.tasksOn) { v -> set { it.copy(tasksOn = v) } }
             SwitchRow("Notes", "Typed, spoken or photographed", s.notesOn) { v -> set { it.copy(notesOn = v) } }
             SwitchRow("Food and drinks", null, s.foodOn) { v -> set { it.copy(foodOn = v) } }

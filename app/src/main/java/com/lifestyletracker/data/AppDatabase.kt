@@ -106,6 +106,19 @@ interface AppDao {
 
     @Query("SELECT MAX(at) FROM intake WHERE type = 'WATER'") fun lastWater(): Flow<Long?>
 
+    // Goals
+    @Upsert suspend fun save(g: Goal)
+    @Delete suspend fun delete(g: Goal)
+    @Query("SELECT * FROM goal WHERE id = :id") suspend fun goal(id: String): Goal?
+    @Query("SELECT * FROM goal ORDER BY createdAt") fun goals(): Flow<List<Goal>>
+    @Query("SELECT * FROM goal ORDER BY createdAt") suspend fun allGoals(): List<Goal>
+    @Upsert suspend fun save(e: GoalEntry)
+    @Query("DELETE FROM goal_entry WHERE goalId = :id") suspend fun deleteEntries(id: String)
+    @Query("DELETE FROM goal_entry WHERE goalId = :id AND day = :day") suspend fun deleteEntry(id: String, day: String)
+    @Query("SELECT * FROM goal_entry WHERE goalId = :id AND day >= :from") suspend fun goalEntries(id: String, from: String): List<GoalEntry>
+    @Query("SELECT * FROM goal_entry WHERE day >= :from") fun goalEntriesFrom(from: String): Flow<List<GoalEntry>>
+    @Query("SELECT * FROM goal_entry ORDER BY day") suspend fun allGoalEntries(): List<GoalEntry>
+
     // Feelings
     @Upsert suspend fun save(f: Feeling)
     @Delete suspend fun delete(f: Feeling)
@@ -140,7 +153,7 @@ interface AppDao {
     @Query("SELECT MIN(day) FROM app_day") suspend fun firstAppDay(): String?
 
     /** True once anything was saved, so that people who already use the app never see the welcome page. */
-    @Query("SELECT EXISTS(SELECT 1 FROM check_in) OR EXISTS(SELECT 1 FROM note) OR EXISTS(SELECT 1 FROM task) OR EXISTS(SELECT 1 FROM intake) OR EXISTS(SELECT 1 FROM nap)") suspend fun inUse(): Boolean
+    @Query("SELECT EXISTS(SELECT 1 FROM check_in) OR EXISTS(SELECT 1 FROM note) OR EXISTS(SELECT 1 FROM task) OR EXISTS(SELECT 1 FROM intake) OR EXISTS(SELECT 1 FROM nap) OR EXISTS(SELECT 1 FROM goal)") suspend fun inUse(): Boolean
 
     // Settings
     @Upsert suspend fun save(s: SettingRow)
@@ -161,6 +174,8 @@ interface AppDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addVoiceNotes(l: List<VoiceNote>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addTranscripts(l: List<Transcript>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addSuggestions(l: List<Suggestion>)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addGoals(l: List<Goal>)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addGoalEntries(l: List<GoalEntry>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addFeelings(l: List<Feeling>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addPhoneDays(l: List<PhoneDay>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun addInsights(l: List<Insight>)
@@ -173,8 +188,8 @@ interface AppDao {
 @Database(
     entities = [CheckIn::class, TaskItem::class, Nap::class, Intake::class, FoodFavourite::class,
         Note::class, PromptLog::class, SettingRow::class, AppDay::class, HealthDay::class, WatchNap::class,
-        VoiceNote::class, Transcript::class, Suggestion::class, Insight::class, Feeling::class, PhoneDay::class],
-    version = 10,
+        VoiceNote::class, Transcript::class, Suggestion::class, Insight::class, Feeling::class, PhoneDay::class, Goal::class, GoalEntry::class],
+    version = 11,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -258,7 +273,15 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `phone_day` (`day` TEXT NOT NULL, `hours` TEXT NOT NULL, PRIMARY KEY(`day`))")
             }
         }
-        val MIGRATIONS = arrayOf<Migration>(ADD_APP_DAY, ADD_HEALTH_DAY, ADD_VITALS, ADD_VOICE, ADD_NEAT, ADD_SUGGESTIONS, ADD_INSIGHT, ADD_PHOTOS, ONE_TASK_LIST)
+        /** Goals: two new tables. */
+        private val ADD_GOALS = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `goal` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `why` TEXT NOT NULL, `kind` TEXT NOT NULL, `target` INTEGER NOT NULL, `unit` TEXT NOT NULL, `perWeek` INTEGER NOT NULL, " +
+                    "`days` INTEGER NOT NULL, `weekly` INTEGER NOT NULL, `askAt` INTEGER, `askDay` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `endedAt` INTEGER, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `goal_entry` (`goalId` TEXT NOT NULL, `day` TEXT NOT NULL, `value` INTEGER NOT NULL, `at` INTEGER NOT NULL, PRIMARY KEY(`goalId`, `day`))")
+            }
+        }
+        val MIGRATIONS = arrayOf<Migration>(ADD_APP_DAY, ADD_HEALTH_DAY, ADD_VITALS, ADD_VOICE, ADD_NEAT, ADD_SUGGESTIONS, ADD_INSIGHT, ADD_PHOTOS, ONE_TASK_LIST, ADD_GOALS)
 
         fun open(context: Context, name: String = NAME): AppDatabase {
             System.loadLibrary("sqlcipher")

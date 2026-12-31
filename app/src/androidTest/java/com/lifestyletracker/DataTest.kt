@@ -112,6 +112,7 @@ class DataTest {
     @Test fun upgradingFromVersion17KeepsEverything() = upgradeFrom(7)
     @Test fun upgradingFromVersion110KeepsEverything() = upgradeFrom(8)
     @Test fun upgradingFromVersion111KeepsEverything() = upgradeFrom(9)
+    @Test fun upgradingFromVersion114KeepsEverything() = upgradeFrom(10)
 
     private fun upgradeFrom(version: Int) = runBlocking {
         System.loadLibrary("sqlcipher")
@@ -121,11 +122,12 @@ class DataTest {
             execSQL("INSERT INTO setting (`key`, value) VALUES ('app', '{\"minGapMin\":77}')")
             if (version >= 2) execSQL("INSERT INTO app_day (day, pkg, label, ms, opens) VALUES ('2026-12-24', 'a.b', 'Chat', 5, 1)")
             if (version >= 3) execSQL("INSERT INTO health_day (day, steps, sleepMin) VALUES ('2026-12-24', 4000, 400)")
-            execSQL("INSERT INTO task (id, title, durationMin, energyNeeded, status, createdAt) VALUES ('t1', 'old task', 30, 'LOW', 'OPEN', 1)")
+            execSQL(if (version >= 10) "INSERT INTO task (id, title, durationMin, energyNeeded, status, createdAt, repeat, timed, byMood) VALUES ('t1', 'old task', 30, 'LOW', 'OPEN', 1, 'NONE', 1, 1)" else "INSERT INTO task (id, title, durationMin, energyNeeded, status, createdAt) VALUES ('t1', 'old task', 30, 'LOW', 'OPEN', 1)")
             if (version >= 6) execSQL("UPDATE note SET original = 'rough'")
             if (version == 5) execSQL("INSERT INTO voice_note (id, createdAt, durationMs, text) VALUES ('v1', 5, 1000, 'hello')")
             if (version >= 6) execSQL("INSERT INTO voice_note (id, createdAt, durationMs, text, step) VALUES ('v1', 5, 1000, 'hello', 'NONE')")
-            if (version >= 7) {
+            if (version >= 10) execSQL("INSERT INTO feeling (id, at, name) VALUES ('f1', 5, 'Tired')")
+            if (version in 7..9) {
                 execSQL("INSERT INTO reminder (id, title, at, `repeat`, active, lastSentAt, createdAt) VALUES ('r1', 'daily one', 5000, 'DAILY', 1, 4000, 1)")
                 execSQL("INSERT INTO reminder (id, title, at, `repeat`, active, lastSentAt, createdAt) VALUES ('r2', 'sent one', 10, 'NONE', 0, 11, 1)")
             }
@@ -141,8 +143,8 @@ class DataTest {
         if (version >= 3) repo.snapshot().healthDays.single().let { assertEquals(4000, it.steps); assertEquals(400, it.sleepMin) }
         db.dao().allNotes().single().let { assertEquals(com.lifestyletracker.data.AiStep.NONE, it.step); assertEquals(if (version >= 6) "rough" else null, it.original); assertEquals(com.lifestyletracker.data.AiStep.NONE, it.look); assertEquals(emptyList<String>(), it.photoList()) }
         db.dao().task("t1")!!.let { assertEquals("old task", it.title); assertEquals(null, it.dueAt); assertTrue("keeps Start and its energy", it.timed && it.byMood); assertEquals(null, it.ringsAt()) }
-        assertEquals(if (version >= 7) 3 else 1, db.dao().allTasks().size)
-        if (version >= 7) {
+        assertEquals(if (version in 7..9) 3 else 1, db.dao().allTasks().size); assertEquals(if (version >= 10) 1 else 0, db.dao().allFeelings().size); assertEquals(0, db.dao().allGoals().size)
+        if (version in 7..9) {
             db.dao().task("r1")!!.let { assertEquals("daily one", it.title); assertEquals(5000L, it.ringsAt()); assertEquals(com.lifestyletracker.data.Repeat.DAILY, it.repeat); assertFalse(it.timed || it.byMood) }
             db.dao().task("r2")!!.let { assertEquals(com.lifestyletracker.data.TaskStatus.DONE, it.status); assertEquals(null, it.completedAt) }
         }

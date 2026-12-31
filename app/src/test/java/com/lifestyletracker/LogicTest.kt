@@ -101,7 +101,7 @@ class LogicTest {
                 while (true) { val e = zip.nextEntry ?: break; put(e.name, zip.readBytes().toString(Charsets.UTF_8)) }
             }
         }
-        assertEquals(setOf("check-ins.csv", "tasks.csv", "naps.csv", "food-and-drinks.csv", "notes.csv", "prompts.csv", "health.csv", "heart-rate.csv", "watch-naps.csv", "voice-notes.csv", "feelings.csv", "phone-use.csv"), files.keys)
+        assertEquals(setOf("check-ins.csv", "tasks.csv", "naps.csv", "food-and-drinks.csv", "notes.csv", "prompts.csv", "health.csv", "heart-rate.csv", "watch-naps.csv", "voice-notes.csv", "feelings.csv", "goals.csv", "phone-use.csv"), files.keys)
         assertTrue("வணக்கம்" in files.getValue("notes.csv"))
         assertTrue("caffeine_mg_ESTIMATE" in files.getValue("food-and-drinks.csv"))
     }

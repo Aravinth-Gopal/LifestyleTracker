@@ -254,11 +254,11 @@ fun SuggestionCard(x: Suggestion, s: AppSettings) {
 }
 
 @Composable
-private fun NumberDialog(title: String, allowed: IntRange, unit: String, close: () -> Unit, onPicked: (Int) -> Unit) {
+fun NumberDialog(title: String, allowed: IntRange, unit: String, close: () -> Unit, onPicked: (Int) -> Unit) {
     var text by remember { mutableStateOf("") }
     val n = text.toIntOrNull()?.takeIf { it in allowed }
     AlertDialog(onDismissRequest = close, title = { Text(title) },
-        text = { OutlinedTextField(text, { text = it.filter(Char::isDigit).take(3) }, singleLine = true, label = { Text("${allowed.first} to ${allowed.last} $unit") },
+        text = { OutlinedTextField(text, { text = it.filter(Char::isDigit).take("${allowed.last}".length) }, singleLine = true, label = { Text("${allowed.first} to ${allowed.last} $unit") },
             keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number)) },
         confirmButton = { TextButton(enabled = n != null, onClick = { onPicked(n!!) }) { Text("Save") } },
         dismissButton = { TextButton(onClick = close) { Text("Cancel") } })

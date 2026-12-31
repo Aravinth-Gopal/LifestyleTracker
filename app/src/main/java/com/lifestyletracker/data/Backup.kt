@@ -35,10 +35,12 @@ data class Backup(
     /** Only in backups from before format 11. Now they are tasks. */
     val reminders: List<Reminder> = emptyList(),
     val feelings: List<Feeling> = emptyList(),
+    val goals: List<Goal> = emptyList(),
+    val goalEntries: List<GoalEntry> = emptyList(),
     val phoneDays: List<PhoneDay> = emptyList(),
     val insights: List<Insight> = emptyList(),
 ) {
-    fun total() = checkIns.size + tasks.size + naps.size + intakes.size + favourites.size + notes.size + appDays.size + healthDays.size + watchNaps.size + voiceNotes.size + reminders.size + feelings.size
+    fun total() = checkIns.size + tasks.size + naps.size + intakes.size + favourites.size + notes.size + appDays.size + healthDays.size + watchNaps.size + voiceNotes.size + reminders.size + feelings.size + goals.size + goalEntries.size
 
     /** Tasks from any version, with older reminders among them. */
     fun allTasks(): List<TaskItem> = (if (format < 11) tasks.map { it.copy(timed = true, byMood = true) } else tasks) + reminders.map { it.asTask() }
@@ -75,6 +77,7 @@ data class Backup(
             file("heart-rate", listOf("day", "time", "beats_per_minute_5_min_average"),
                 healthDays.flatMap { d -> HeartLine.decode(d.heartLine).withIndex().filter { it.value > 0 }.map { listOf(d.day, HeartLine.time(it.index), it.value) } })
             file("watch-naps", listOf("started", "ended", "minutes_asleep"), watchNaps.filter { !it.hidden }.map { listOf(t(it.startedAt), t(it.endedAt), it.asleepMin) })
+            file("goals", listOf("goal", "why", "how", "day", "value"), goals.flatMap { g -> goalEntries.filter { it.goalId == g.id }.ifEmpty { listOf(null) }.map { listOf(g.title, g.why, com.lifestyletracker.logic.Goals.how(g), it?.day, it?.value) } })
             file("feelings", listOf("time", "feeling", "then"), feelings.map { listOf(t(it.at), it.name, it.then) })
             file("voice-notes", listOf("recorded", "seconds", "corrected_text", "speech_model", "recognised_text"),
                 voiceNotes.flatMap { v -> transcripts.filter { it.voiceId == v.id }.ifEmpty { listOf(null) }.map { listOf(t(v.createdAt), v.durationMs / 1000, v.text, it?.model, it?.text) } })
@@ -85,7 +88,7 @@ data class Backup(
 
     companion object {
         const val APP = "LifestyleTracker"
-        const val FORMAT = 11
+        const val FORMAT = 12
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 
         /** Reads and checks the whole file before anything is saved. */

@@ -5,8 +5,8 @@ A private assistant for Android that notices things, asks short questions and sh
 <p>
 <img src="docs/images/home.png" width="200" alt="Home page with a quote, a water nudge, feelings and quick buttons">
 <img src="docs/images/today.png" width="200" alt="Today page, a diary of the day with times">
+<img src="docs/images/goals.png" width="200" alt="Goals with their progress this week">
 <img src="docs/images/tasks.png" width="200" alt="Tasks sorted by time, energy and any time">
-<img src="docs/images/home-more.png" width="200" alt="Steps, sleep, heart rate and phone use">
 </p>
 
 All pictures show made-up data.
@@ -17,6 +17,7 @@ Every app I tried had some features I wanted and most features I didn't. I wante
 
 ## What it does
 
+- **Goals:** set a resolution, choose how it counts and when to be asked. A missed day is never held against you
 - **Check-ins:** a few short questions a day about what you're doing, your energy and your mood
 - **How are you?** One tap for a feeling, then a suggestion: a nap, water, music, an easy task or a breathing exercise
 - **Tasks:** one list for things at a time, by energy or any time, with reminders
@@ -56,7 +57,7 @@ The app can't go online: the build stops if any library adds the internet permis
 
 ## How it's built
 
-Kotlin, Jetpack Compose, Room with SQLCipher, Health Connect, and optional on-device AI with LiteRT-LM (Gemma) and sherpa-onnx (Whisper). There are 135 rule tests and 76 device tests, including one for every database upgrade.
+Kotlin, Jetpack Compose, Room with SQLCipher, Health Connect, and optional on-device AI with LiteRT-LM (Gemma) and sherpa-onnx (Whisper). There are 141 rule tests and 81 device tests, including one for every database upgrade.
 
 I designed and tested this app on my own phone, and wrote it together with an AI assistant, Claude.
 

@@ -133,6 +133,8 @@ fun HomeScreen(s: AppSettings, go: (Screen) -> Unit, gear: (Group) -> Unit) {
             }
         } }
 
+        if (s.goalsOn) item(key = "goals") { GoalCard(s, { gear(Group.GOALS) }) { go(Screen.GOALS) } }
+
         // The next things with a time, until the day ends.
         val soon = tasks.filter { (it.ringsAt() ?: Long.MAX_VALUE) < to }.sortedBy { it.ringsAt() }
         if (s.tasksOn && soon.isNotEmpty()) item { Panel {
@@ -195,7 +197,8 @@ private fun WaterNudge(s: AppSettings, now: Long) {
     val last by remember { c.app.repo.dao.lastWater().map { it ?: 0L } }.collectAsStateWithLifecycle(-1L)
     val asleep = DayClock.isWithin(DayClock.minuteOfDay(now, ZoneId.systemDefault()), s.quietStartMin, s.quietEndMin)
     val since = now - last
-    if (last < 0 || !s.foodOn || !s.waterOn || asleep || now < s.waterHiddenUntil || since < s.waterHours * 3_600_000L) return
+    // Somebody who never logs water doesn't want to hear about it.
+    if (last <= 0 || !s.foodOn || !s.waterOn || asleep || now < s.waterHiddenUntil || since < s.waterHours * 3_600_000L) return
     Panel(color = MaterialTheme.colorScheme.secondaryContainer) {
         Title(if (since < 16 * 3_600_000L) "It's been ${minutesText((since / 60_000).toInt())} since your last water" else "No water logged for a while")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
