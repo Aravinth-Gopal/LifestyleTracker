@@ -1,6 +1,6 @@
 # User manual
 
-For version 1.15 beta. All pictures show made-up data.
+For version 1.16 beta. All pictures show made-up data.
 
 ## 1. Install and first start
 
@@ -41,7 +41,9 @@ Tap **Set a goal** on Home, then pick an idea or tap **Add**.
 - **How often:** some days a week, certain days, or once a week.
 - **Ask me:** a notification at your time. For yes or no, you can answer right there.
 
-Tap a goal to correct a day or change it. **End goal** stops the questions and keeps the history.
+Tap the circle when you've done it. Finished goals move down, dimmed and crossed out, and start fresh the next day. The ring shows how much of today is done.
+
+Tap a goal to correct a day, or to change its colour, picture or time. **Goals history** shows what you finished on earlier days. **End goal** stops the questions and keeps the history.
 
 ## 4. Check-ins
 
@@ -84,6 +86,10 @@ Choose a length and silence or music. The alarm rings on silent too. If you allo
 <img src="images/widget.png" width="220" alt="Choosing the widget's icons">
 
 **Settings → Home screen widget** adds it and lets you choose the icons and their order. To resize it, hold it on your home screen and drag its edges.
+
+## Colours
+
+**Settings → Look, lock and battery** has six themes, each in light and dark.
 
 ## Sounds
 

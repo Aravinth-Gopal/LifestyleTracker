@@ -1,5 +1,11 @@
 package com.lifestyletracker.ui
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.luminance
+import com.lifestyletracker.logic.Colours
+import com.lifestyletracker.logic.Palette
+import com.lifestyletracker.logic.Tones
 import android.view.WindowInsetsController
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -19,31 +25,25 @@ import com.lifestyletracker.app
 import com.lifestyletracker.data.AppSettings
 import com.lifestyletracker.data.ThemeChoice
 
-private val Light = lightColorScheme(
-    primary = Color(0xFF1F5F5B), onPrimary = Color.White,
-    primaryContainer = Color(0xFFCDE8E3), onPrimaryContainer = Color(0xFF07302D),
-    secondary = Color(0xFF8A5A1F), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF7E3C8), onSecondaryContainer = Color(0xFF3B2405),
-    background = Color(0xFFF8F7F3), onBackground = Color(0xFF1C1F1E),
-    surface = Color(0xFFF8F7F3), onSurface = Color(0xFF1C1F1E),
-    surfaceVariant = Color(0xFFE7E8E2), onSurfaceVariant = Color(0xFF4A504D),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFF0F0EA), surfaceContainerHigh = Color(0xFFEBEBE5),
-    surfaceContainerHighest = Color(0xFFE5E6DF), outline = Color(0xFF767C78),
+private fun Int.c() = Color(0xFF000000L or toLong())
+
+private fun scheme(t: Tones, dark: Boolean): ColorScheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+    primary = t.primary.c(), onPrimary = t.onPrimary.c(), primaryContainer = t.primaryBox.c(), onPrimaryContainer = t.onPrimaryBox.c(),
+    secondary = t.second.c(), onSecondary = t.onSecond.c(), secondaryContainer = t.secondBox.c(), onSecondaryContainer = t.onSecondBox.c(),
+    background = t.background.c(), onBackground = t.text.c(), surface = t.background.c(), onSurface = t.text.c(), surfaceVariant = t.highest.c(), onSurfaceVariant = t.muted.c(),
+    surfaceContainerLowest = t.card.c(), surfaceContainerLow = t.card.c(), surfaceContainer = t.bar.c(), surfaceContainerHigh = t.high.c(), surfaceContainerHighest = t.highest.c(), outline = t.outline.c(), outlineVariant = t.highest.c(), surfaceTint = t.primary.c(),
 )
 
-private val Dark = darkColorScheme(
-    primary = Color(0xFF8FD1C8), onPrimary = Color(0xFF003733),
-    primaryContainer = Color(0xFF1C4D49), onPrimaryContainer = Color(0xFFCDE8E3),
-    secondary = Color(0xFFECC08A), onSecondary = Color(0xFF452B07),
-    secondaryContainer = Color(0xFF5B3D15), onSecondaryContainer = Color(0xFFF7E3C8),
-    background = Color(0xFF121514), onBackground = Color(0xFFE2E4E0),
-    surface = Color(0xFF121514), onSurface = Color(0xFFE2E4E0),
-    surfaceVariant = Color(0xFF343A37), onSurfaceVariant = Color(0xFFBDC4C0),
-    surfaceContainerLowest = Color(0xFF0D100F), surfaceContainerLow = Color(0xFF1B1F1D),
-    surfaceContainer = Color(0xFF1F2322), surfaceContainerHigh = Color(0xFF292E2C),
-    surfaceContainerHighest = Color(0xFF343937), outline = Color(0xFF8A918D),
-)
+/** Whether the page is dark now, whatever the phone or the settings say. */
+val isDark: Boolean @Composable get() = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+/** The box and the picture colour of a goal. */
+@Composable
+fun goalColours(i: Int): Pair<Color, Color> = Colours.goal(i, isDark).let { (a, b) -> a.c() to b.c() }
+
+/** The main colour of a theme, for choosing one. */
+@Composable
+fun swatch(p: Palette): Color = Colours.tones(p, isDark).primary.c()
 
 @Composable
 fun AppTheme(settings: AppSettings?, content: @Composable () -> Unit) {
@@ -57,7 +57,8 @@ fun AppTheme(settings: AppSettings?, content: @Composable () -> Unit) {
         val bars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         window?.insetsController?.setSystemBarsAppearance(if (dark) 0 else bars, bars)
     }
-    MaterialTheme(colorScheme = if (dark) Dark else Light) {
+    val palette = settings?.palette ?: Palette.STONE
+    MaterialTheme(colorScheme = remember(palette, dark) { scheme(Colours.tones(palette, dark), dark) }) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content)
     }
 }

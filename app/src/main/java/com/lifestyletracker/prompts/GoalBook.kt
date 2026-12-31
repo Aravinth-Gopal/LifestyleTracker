@@ -8,13 +8,18 @@ import com.lifestyletracker.data.GoalEntry
 import com.lifestyletracker.data.GoalKind
 import com.lifestyletracker.data.IntakeType
 import com.lifestyletracker.logic.DayClock
+import com.lifestyletracker.logic.GoalPlace
+import com.lifestyletracker.logic.GoalToday
 import com.lifestyletracker.logic.GoalWeek
 import com.lifestyletracker.logic.Goals
 import java.time.LocalDate
 import java.time.ZoneId
 
 /** A goal with what is known about it now. [today] is the value of today, or null. */
-data class GoalView(val goal: Goal, val week: GoalWeek, val today: Int?, val asks: Boolean, val values: Map<LocalDate, Int>)
+data class GoalView(val goal: Goal, val week: GoalWeek, val today: Int?, val asks: Boolean, val values: Map<LocalDate, Int>, val place: GoalPlace)
+
+/** One finished thing in the history. */
+data class GoalDone(val day: LocalDate, val goal: Goal, val value: Int)
 
 /** Brings goals together with the user's answers and with what the app counts itself. */
 object GoalBook {
@@ -28,7 +33,18 @@ object GoalBook {
 
     suspend fun view(c: Context, g: Goal, s: AppSettings, day: LocalDate): GoalView {
         val v = values(c, g, s, Goals.weekStart(day).minusWeeks(4), day)
-        return GoalView(g, Goals.week(g, v, day, DayClock.dayOf(g.createdAt, s.dayStartMin, zone)), v[day], Goals.asks(g, v, day), v)
+        val week = Goals.week(g, v, day, DayClock.dayOf(g.createdAt, s.dayStartMin, zone))
+        return GoalView(g, week, v[day], Goals.asks(g, v, day), v, GoalToday.place(g, v[day], week, g.weekly || Goals.onDay(g, day)))
+    }
+
+    /** Everything finished on earlier days, newest first, also of ended goals. */
+    suspend fun history(c: Context, days: Long = 90): List<GoalDone> {
+        val s = c.app.repo.settings(); val today = today(s)
+        return c.app.repo.dao.allGoals().flatMap { g ->
+            val last = g.endedAt?.let { DayClock.dayOf(it, s.dayStartMin, zone) } ?: today; val first = DayClock.dayOf(g.createdAt, s.dayStartMin, zone)
+            // What the app counts itself only belongs to a goal while the goal existed. The user's own answers always do.
+            values(c, g, s, today.minusDays(days), today).filter { (d, v) -> d < today && Goals.met(g, v) == true && (!Goals.auto(g.kind) || d in first..last) }.map { (d, v) -> GoalDone(d, g, v) }
+        }.sortedWith(compareByDescending<GoalDone> { it.day }.thenBy { it.goal.createdAt })
     }
 
     private suspend fun values(c: Context, g: Goal, s: AppSettings, from: LocalDate, to: LocalDate): Map<LocalDate, Int> {

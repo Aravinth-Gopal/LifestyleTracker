@@ -65,6 +65,17 @@ class GoalTest {
         val v = GoalBook.views(c).associateBy { it.goal.id }; assertEquals(2, v["w"]!!.today); assertEquals(1, v["w"]!!.week.done); assertEquals(4000, v["s"]!!.today); assertEquals(0, v["s"]!!.week.done); assertFalse(v["s"]!!.asks)
     }
 
+    @Test fun finishedGoalsMoveToTheHistoryTheNextDay() = runBlocking {
+        val now = System.currentTimeMillis(); val today = GoalBook.today(repo.settings())
+        val g = Goal(id = "g", title = "Physio", perWeek = 3, createdAt = now - 5 * 86_400_000L); GoalBook.save(c, g)
+        GoalBook.answer(c, "g", 1); assertEquals(com.lifestyletracker.logic.GoalPlace.DONE, GoalBook.views(c).single().place); assertTrue("today isn't history yet", GoalBook.history(c).isEmpty())
+        GoalBook.answer(c, "g", 1, today.minusDays(1)); GoalBook.answer(c, "g", 0, today.minusDays(2)); assertEquals(listOf(today.minusDays(1)), GoalBook.history(c).map { it.day })
+        assertEquals("tomorrow it is fresh again", com.lifestyletracker.logic.GoalPlace.OPEN, GoalBook.views(c, now + 86_400_000L).single().let { if (it.week.reached) com.lifestyletracker.logic.GoalPlace.OPEN else it.place })
+        repo.dao.save(HealthDay(today.minusDays(9).toString(), steps = 9000)); repo.dao.save(HealthDay(today.minusDays(1).toString(), steps = 9000))
+        GoalBook.save(c, Goal(id = "s", title = "Walk", kind = GoalKind.STEPS, target = 5000, createdAt = now - 3 * 86_400_000L)); assertEquals("only since the goal exists", 1, GoalBook.history(c).count { it.goal.id == "s" })
+        GoalBook.end(c, g); assertEquals("ended goals keep theirs", 1, GoalBook.history(c).count { it.goal.id == "g" })
+    }
+
     @Test fun goalsAreInTheBackup() = runBlocking {
         GoalBook.save(c, Goal(id = "g", title = "Read", why = "I miss it", kind = GoalKind.NUMBER, target = 10, unit = "pages", createdAt = 5)); GoalBook.answer(c, "g", 12)
         val b = Backup.fromJson(repo.snapshot().toJson()); repo.deleteEverything(); repeat(2) { repo.restore(b) }

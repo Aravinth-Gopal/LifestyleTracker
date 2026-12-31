@@ -13,8 +13,8 @@ android {
         applicationId = "com.lifestyletracker"
         minSdk = 34
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.15-beta"
+        versionCode = 19
+        versionName = "1.16-beta"
         // The public page for feedback and the manual. Empty in builds without one.
         buildConfigField("String", "PROJECT_PAGE", "\"${providers.gradleProperty("projectPage").getOrElse("")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

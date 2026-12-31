@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Version 1 finished, now in beta (1.15) |
+| Status | Version 1 finished, now in beta (1.16) |
 | Platform | Android 14 and newer |
 | Built | December 2026 |
 
@@ -95,7 +95,7 @@ It suits people who:
 | Steps compared with Samsung Health | Exact match on the day checked |
 | Battery | About 0.1% of the power used, over 4.5 and 9 hours |
 | No internet permission | Checked on every build |
-| Automatic tests | 141 rule tests and 81 device tests |
+| Automatic tests | 144 rule tests and 83 device tests |
 
 So far, all of this comes from **one user and one phone**. The beta is there to find out what holds up elsewhere.
 

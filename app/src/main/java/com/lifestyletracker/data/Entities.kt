@@ -96,6 +96,10 @@ data class Goal(
     val askDay: Int = 6,
     val createdAt: Long,
     val endedAt: Long? = null,
+    /** One of the soft colours, see Colours. */
+    val color: Int = 0,
+    /** The name of a GoalIcon. Empty means: one that fits the title. */
+    val icon: String = "",
 )
 
 /** The user's answer for one day. */

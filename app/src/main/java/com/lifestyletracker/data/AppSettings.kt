@@ -146,6 +146,7 @@ data class AppSettings(
 
     // App
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    val palette: com.lifestyletracker.logic.Palette = com.lifestyletracker.logic.Palette.STONE,
     val lockAfterMin: Int = 1,
 
     // Remembered choices

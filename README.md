@@ -27,6 +27,7 @@ Every app I tried had some features I wanted and most features I didn't. I wante
 - **Phone use:** your screen time, compared with your own usual at the same time of day
 - **Weekly look back:** better, worse and unchanged, worked out in code and never by the AI
 - **Widget:** your choice of buttons on the home screen
+- **Your look:** six colour themes, light and dark, and a colour and picture for each goal
 
 ## Try the beta
 
@@ -57,7 +58,7 @@ The app can't go online: the build stops if any library adds the internet permis
 
 ## How it's built
 
-Kotlin, Jetpack Compose, Room with SQLCipher, Health Connect, and optional on-device AI with LiteRT-LM (Gemma) and sherpa-onnx (Whisper). There are 141 rule tests and 81 device tests, including one for every database upgrade.
+Kotlin, Jetpack Compose, Room with SQLCipher, Health Connect, and optional on-device AI with LiteRT-LM (Gemma) and sherpa-onnx (Whisper). There are 144 rule tests and 83 device tests, including one for every database upgrade.
 
 I designed and tested this app on my own phone, and wrote it together with an AI assistant, Claude.
 

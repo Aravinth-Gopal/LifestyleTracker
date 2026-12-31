@@ -1,5 +1,11 @@
 package com.lifestyletracker.ui
 
+import com.lifestyletracker.logic.Palette
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -66,7 +72,7 @@ enum class Group(val title: String, val about: String) {
     QUIET("Quiet hours and interruptions", "When and how often I may ask"),
     WIDGET("Home screen widget", "Choose its icons and their order"),
     SOUNDS("Sounds", "Notification tones, nap alarm"),
-    LOOK("Look, lock and battery", "Theme, fingerprint, battery setup"),
+    LOOK("Look, lock and battery", "Colours, fingerprint, battery setup"),
     DATA("Your data", "Backup, import, delete"),
     ABOUT("About and feedback", "Version, report a problem"),
 }
@@ -191,6 +197,10 @@ fun SettingsScreen(s: AppSettings, opened: Group?, onOpen: (Group?) -> Unit, go:
                             ThemeChoice.entries.forEach { t ->
                                 FilterChip(s.theme == t, { set { it.copy(theme = t) } }, { Text(when (t) { ThemeChoice.SYSTEM -> "Like the phone"; ThemeChoice.LIGHT -> "Light"; ThemeChoice.DARK -> "Dark" }) })
                             }
+                        }
+                        Title("Colours")
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Palette.entries.forEach { p -> FilterChip(s.palette == p, { set { it.copy(palette = p) } }, { Text(p.label) }, leadingIcon = { Box(Modifier.size(18.dp).background(swatch(p), CircleShape)) }) }
                         }
                         SwitchRow("Fingerprint or PIN lock", "For everything you've saved. Adding a quick note, drink or check-in stays open.", s.appLockOn) { v -> set { it.copy(appLockOn = v) } }
                         NumberRow("Lock after leaving for", s.lockAfterMin, "min", 0..60) { v -> set { it.copy(lockAfterMin = v) } }

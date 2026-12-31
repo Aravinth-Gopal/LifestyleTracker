@@ -189,7 +189,7 @@ interface AppDao {
     entities = [CheckIn::class, TaskItem::class, Nap::class, Intake::class, FoodFavourite::class,
         Note::class, PromptLog::class, SettingRow::class, AppDay::class, HealthDay::class, WatchNap::class,
         VoiceNote::class, Transcript::class, Suggestion::class, Insight::class, Feeling::class, PhoneDay::class, Goal::class, GoalEntry::class],
-    version = 11,
+    version = 12,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -281,7 +281,14 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `goal_entry` (`goalId` TEXT NOT NULL, `day` TEXT NOT NULL, `value` INTEGER NOT NULL, `at` INTEGER NOT NULL, PRIMARY KEY(`goalId`, `day`))")
             }
         }
-        val MIGRATIONS = arrayOf<Migration>(ADD_APP_DAY, ADD_HEALTH_DAY, ADD_VITALS, ADD_VOICE, ADD_NEAT, ADD_SUGGESTIONS, ADD_INSIGHT, ADD_PHOTOS, ONE_TASK_LIST, ADD_GOALS)
+        /** A colour and a picture for each goal. */
+        private val GOAL_LOOK = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE goal ADD COLUMN color INTEGER NOT NULL DEFAULT 0"); db.execSQL("ALTER TABLE goal ADD COLUMN icon TEXT NOT NULL DEFAULT ''")
+                db.execSQL("UPDATE goal SET color = rowid % 8")
+            }
+        }
+        val MIGRATIONS = arrayOf<Migration>(ADD_APP_DAY, ADD_HEALTH_DAY, ADD_VITALS, ADD_VOICE, ADD_NEAT, ADD_SUGGESTIONS, ADD_INSIGHT, ADD_PHOTOS, ONE_TASK_LIST, ADD_GOALS, GOAL_LOOK)
 
         fun open(context: Context, name: String = NAME): AppDatabase {
             System.loadLibrary("sqlcipher")

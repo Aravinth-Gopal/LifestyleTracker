@@ -88,7 +88,7 @@ data class Backup(
 
     companion object {
         const val APP = "LifestyleTracker"
-        const val FORMAT = 12
+        const val FORMAT = 13
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
 
         /** Reads and checks the whole file before anything is saved. */
